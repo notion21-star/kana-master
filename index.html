@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<title>한자 유래 일본어 가나 마스터</title>
+<style>
+  :root {
+    --navy: #1B365D;
+    --navy-light: #2B4C7E;
+    --teal: #008080;
+    --teal-bg: #E6F4F1;
+    --amber: #D97706;
+    --amber-bg: #FEF3C7;
+    --amber-border: #F59E0B;
+    --bg: #F4F6F9;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --red: #DC2626;
+    --red-bg: #FEE2E2;
+    --green: #059669;
+    --green-bg: #D1FAE5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: white;
+    padding: 18px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .header-top {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+  .subtitle { font-size: 0.78rem; opacity: 0.85; margin-top: 2px; }
+  .tabs {
+    max-width: 900px;
+    margin: 12px auto 0;
+    display: flex;
+    gap: 8px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.9);
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: #FFFFFF;
+    color: var(--navy);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .container {
+    max-width: 900px;
+    margin: 14px auto 0;
+    padding: 0 14px;
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Controls */
+  .controls-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .search-input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--teal); }
+  .clear-btn {
+    padding: 0 12px;
+    background: #F1F5F9;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .row-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chip {
+    padding: 5px 10px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+  }
+  .toggle-confusing {
+    padding: 5px 10px;
+    border-radius: 16px;
+    border: 1.5px solid var(--amber-border);
+    background: #FFFBEB;
+    color: #B45309;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .toggle-confusing.active {
+    background: var(--amber);
+    color: white;
+    border-color: var(--amber);
+  }
+
+  /* Grid */
+  .kana-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 520px) {
+    .kana-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  }
+  .kana-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 6px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    position: relative;
+  }
+  .kana-card:active { transform: scale(0.97); }
+  .kana-card.selected {
+    border-color: var(--teal);
+    background: var(--teal-bg);
+    box-shadow: 0 2px 8px rgba(0,128,128,0.18);
+  }
+  .kana-card.confusing-highlight {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+  }
+  .kana-pair {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+  .kana-pair span {
+    color: var(--teal);
+    font-weight: 700;
+  }
+  .kana-ko {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 3px;
+  }
+  .kana-origin-mini {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .badge-warn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    font-size: 0.65rem;
+    background: var(--amber);
+    color: white;
+    border-radius: 4px;
+    padding: 1px 4px;
+    font-weight: 700;
+  }
+
+  /* Modal / Detail Drawer */
+  .detail-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .detail-overlay.open { display: flex; }
+  @media (min-width: 640px) {
+    .detail-overlay { align-items: center; padding: 20px; }
+  }
+  .detail-sheet {
+    background: white;
+    width: 100%;
+    max-width: 540px;
+    border-radius: 18px 18px 0 0;
+    padding: 20px 18px 24px;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+  }
+  @media (min-width: 640px) {
+    .detail-sheet { border-radius: 16px; }
+  }
+  .detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .detail-chars {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .big-hira { font-size: 2.5rem; font-weight: 800; color: var(--navy); }
+  .big-kata { font-size: 2.3rem; font-weight: 800; color: var(--teal); }
+  .big-pron { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+  .audio-btn {
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .close-btn {
+    background: #F1F5F9;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .origin-box {
+    background: #F8FAFC;
+    border-left: 4px solid var(--navy);
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+  }
+  .origin-title { font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .confusing-tip {
+    background: var(--amber-bg);
+    border-left: 4px solid var(--amber);
+    padding: 9px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: #92400E;
+  }
+  .word-list-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .word-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: white;
+  }
+  .word-jp { font-size: 1rem; font-weight: 700; color: var(--navy); }
+  .word-reading { font-size: 0.8rem; color: var(--teal); font-weight: 600; }
+  .word-meaning { font-size: 0.85rem; font-weight: 600; color: var(--text); text-align: right; }
+
+  /* Quiz Section */
+  .quiz-setup, .quiz-board, .quiz-result {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0 16px;
+  }
+  @media (max-width: 500px) {
+    .mode-grid { grid-template-columns: 1fr; }
+  }
+  .mode-card {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    background: #F8FAFC;
+    text-align: left;
+  }
+  .mode-card.active {
+    border-color: var(--teal);
+    background: var(--teal-bg);
+  }
+  .mode-title { font-weight: 700; font-size: 0.95rem; color: var(--navy); }
+  .mode-desc { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+  .script-select {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .script-btn {
+    flex: 1;
+    padding: 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .script-btn.active {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+  }
+  .primary-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .quiz-progress {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .quiz-prompt-box {
+    text-align: center;
+    padding: 22px 12px;
+    background: #F8FAFC;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .quiz-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 12px;
+    background: var(--navy);
+    color: white;
+    margin-bottom: 8px;
+  }
+  .quiz-question {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+  .quiz-question.text-mode { font-size: 1.7rem; }
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .opt-btn {
+    padding: 15px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .opt-btn.correct {
+    background: var(--green-bg);
+    border-color: var(--green);
+    color: #065F46;
+  }
+  .opt-btn.wrong {
+    background: var(--red-bg);
+    border-color: var(--red);
+    color: #991B1B;
+  }
+  .feedback-box {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #F1F5F9;
+    font-size: 0.86rem;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .next-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 11px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>한자 유래 일본어 가나 마스터</h1>
+      <div class="subtitle">50음도 유래 한자 · 대표 여행 단어 · 실전 퀴즈</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dict')">📖 문자 찾아보기</button>
+    <button class="tab-btn" onclick="switchTab('quiz')">🎯 실전 퀴즈</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- DICTIONARY SECTION -->
+  <div id="dict-section" class="section active">
+    <div class="controls-card">
+      <div class="search-row">
+        <input type="text" id="search-input" class="search-input" placeholder="한글(아, 츠), 로마자(tsu), 가나(あ, シ), 한자(安, 川) 검색..." oninput="renderGrid()">
+        <button class="clear-btn" onclick="clearSearch()">지우기</button>
+      </div>
+      <div class="filter-row">
+        <div class="row-chips" id="row-chips"></div>
+        <button id="confusing-toggle" class="toggle-confusing" onclick="toggleConfusing()">⚠️ 헷갈리는 쌍 강조</button>
+      </div>
+    </div>
+    <div id="kana-grid" class="kana-grid"></div>
+  </div>
+
+  <!-- QUIZ SECTION -->
+  <div id="quiz-section" class="section">
+    <div id="quiz-setup" class="quiz-setup">
+      <h2 style="font-size:1.1rem; color:var(--navy);">퀴즈 훈련 모드 선택</h2>
+      <div class="mode-grid">
+        <div class="mode-card active" data-mode="char2sound" onclick="selectMode(this)">
+          <div class="mode-title">1. 글자 → 발음 맞추기</div>
+          <div class="mode-desc">제시된 히라가나·가타카나를 보고 정확한 음을 선택합니다.</div>
+        </div>
+        <div class="mode-card" data-mode="sound2char" onclick="selectMode(this)">
+          <div class="mode-title">2. 발음 → 글자 맞추기</div>
+          <div class="mode-desc">한글·로마자 발음을 보고 해당하는 가나 문자를 찾습니다.</div>
+        </div>
+        <div class="mode-card" data-mode="confusing" onclick="selectMode(this)">
+          <div class="mode-title">3. 헷갈리는 문자 집중 훈련</div>
+          <div class="mode-desc">あ/お, し/つ, シ/ツ, ソ/ン 등 유사 형태만 집중 출제합니다.</div>
+        </div>
+        <div class="mode-card" data-mode="mixed" onclick="selectMode(this)">
+          <div class="mode-title">4. 실전 혼합 모드 (10문제)</div>
+          <div class="mode-desc">글자 맞추기와 발음 맞추기가 무작위로 섞여 출제됩니다.</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:0.95rem; color:var(--navy); margin-bottom:8px;">출제 문자 범위</h3>
+      <div class="script-select">
+        <button class="script-btn active" data-script="both" onclick="selectScript(this)">히라가나 + 가타카나</button>
+        <button class="script-btn" data-script="hira" onclick="selectScript(this)">히라가나만</button>
+        <button class="script-btn" data-script="kata" onclick="selectScript(this)">가타카나만</button>
+      </div>
+
+      <button class="primary-btn" onclick="startQuiz(false)">퀴즈 시작하기 (10문제)</button>
+    </div>
+
+    <div id="quiz-board" class="quiz-board" style="display:none;">
+      <div class="quiz-progress">
+        <span id="q-counter">문제 1 / 10</span>
+        <span id="q-score">정답: 0개</span>
+      </div>
+      <div class="quiz-prompt-box">
+        <div id="q-tag" class="quiz-tag">히라가나 발음 찾기</div>
+        <div id="q-text" class="quiz-question">あ</div>
+      </div>
+      <div id="options-grid" class="options-grid"></div>
+      <div id="feedback-box" class="feedback-box">
+        <div id="feedback-title" style="font-weight:700; margin-bottom:4px;"></div>
+        <div id="feedback-detail"></div>
+        <button class="next-btn" onclick="nextQuestion()">다음 문제 →</button>
+      </div>
+    </div>
+
+    <div id="quiz-result" class="quiz-result" style="display:none; text-align:center;">
+      <h2 style="font-size:1.3rem; color:var(--navy); margin-bottom:8px;">훈련 완료!</h2>
+      <div id="result-score" style="font-size:2rem; font-weight:800; color:var(--teal); margin-bottom:10px;">8 / 10</div>
+      <p id="result-msg" style="font-size:0.9rem; color:var(--muted); margin-bottom:16px;"></p>
+      <div style="display:flex; gap:8px; flex-direction:column;">
+        <button id="retry-wrong-btn" class="primary-btn" style="background:var(--amber);" onclick="startQuiz(true)">틀린 문제만 다시 풀기</button>
+        <button class="primary-btn" onclick="resetQuizUI()">다른 모드로 새 퀴즈 풀기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="detail-overlay" class="detail-overlay" onclick="closeDetail(event)">
+  <div class="detail-sheet" onclick="event.stopPropagation()">
+    <div class="detail-header">
+      <div class="detail-chars">
+        <span id="d-hira" class="big-hira">あ</span>
+        <span id="d-kata" class="big-kata">ア</span>
+        <span id="d-pron" class="big-pron">아 (a)</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="audio-btn" onclick="speakCurrent()">🔊 발음 듣기</button>
+        <button class="close-btn" onclick="hideDetail()">✕</button>
+      </div>
+    </div>
+    <div class="origin-box">
+      <div class="origin-title" id="d-origin-title">유래 한자: 安 (편안할 안) / 阿 (언덕 아)</div>
+      <div id="d-origin-desc"></div>
+    </div>
+    <div id="d-confusing-tip" class="confusing-tip" style="display:none;"></div>
+    <div class="word-list-title">📌 대표 여행 · 일상 단어</div>
+    <div id="d-words"></div>
+  </div>
+</div>
+
+<script>
+const KANA_DATA = [
+  // あ행
+  { row: "あ행", hira: "あ", kata: "ア", ko: "아", ro: "a", hOrigin: "安 (편안할 안)", kOrigin: "阿 (언덕 아)", desc: "あ는 '安' 전체를 둥글게 흘려 썼고, ア는 '阿'의 좌부방(阝) 상단만 떼어냈습니다.", confusing: "お(오)와 구별: 안쪽 획이 교차하며 말리면 あ(아), 오른쪽 위에 독립된 점(丶)이 따로 찍히면 お(오)입니다.", words: [{jp:"朝ごはん", rd:"あさごはん (아사고항)", mn:"아침밥"}, {jp:"ありがとう", rd:"아리가토-", mn:"고맙습니다"}, {jp:"アイス", rd:"아이수", mn:"아이스(차가운 음료)"}] },
+  { row: "あ행", hira: "い", kata: "イ", ko: "이", ro: "i", hOrigin: "以 (써 이)", kOrigin: "伊 (저 이)", desc: "い는 '以'의 양쪽 두 획만 남겼고, イ는 '伊'의 사람인변(亻)을 그대로 가져왔습니다.", confusing: "", words: [{jp:"入口", rd:"いりぐち (이리구치)", mn:"입구"}, {jp:"いくら", rd:"이쿠라", mn:"얼마입니까"}, {jp:"トイレ", rd:"토이레", mn:"화장실"}] },
+  { row: "あ행", hira: "う", kata: "ウ", ko: "우", ro: "u", hOrigin: "宇 (집 우)", kOrigin: "宇 (집 우)", desc: "う는 '宇'의 갓머리와 아래 '于'를 곡선화했고, ウ는 맨 위 갓머리(宀)만 취했습니다.", confusing: "ワ(와)·フ(후)와 구별: 맨 위에 세로 꼭지(丶)가 붙은 3획은 ウ(우), 윗부분이 평평한 2획은 ワ(와)입니다.", words: [{jp:"うどん", rd:"우돈", mn:"우동"}, {jp:"上", rd:"うえ (우에)", mn:"위"}, {jp:"ウイスキー", rd:"우이스키-", mn:"위스키"}] },
+  { row: "あ행", hira: "え", kata: "エ", ko: "에", ro: "e", hOrigin: "衣 (옷 의)", kOrigin: "江 (강 강)", desc: "え는 '衣'를 한 번에 굽이쳐 흘렸고, エ는 강을 뜻하는 고대 일본어 훈독 '에(江)'의 우측 '工'에서 왔습니다.", confusing: "", words: [{jp:"駅", rd:"えき (에키)", mn:"역"}, {jp:"営業中", rd:"えいぎょうちゅう (에이교-츄-)", mn:"영업 중"}, {jp:"エアコン", rd:"에아콘", mn:"에어컨"}] },
+  { row: "あ행", hira: "お", kata: "オ", ko: "오", ro: "o", hOrigin: "於 (어조사 어)", kOrigin: "於 (어조사 어)", desc: "お는 '於'를 둥글게 감고 마지막 점을 남겼고, オ는 좌측 '方'의 뼈대만 남겼습니다.", confusing: "あ(아)와 구별: 오른쪽 위에 독립된 점(丶)이 따로 찍혀 있으면 お(오)입니다.", words: [{jp:"お会計", rd:"おかいけい (오카이케이)", mn:"계산"}, {jp:"おいしい", rd:"오이시이", mn:"맛있다"}, {jp:"ホテル", rd:"호테루", mn:"호텔"}] },
+
+  // か행
+  { row: "か행", hira: "か", kata: "カ", ko: "카", ro: "ka", hOrigin: "加 (더할 가)", kOrigin: "加 (더할 가)", desc: "か는 '力'과 '口'를 흘리고 점을 찍었으며, カ는 왼쪽의 '力'만 각지게 떼어냈습니다.", confusing: "", words: [{jp:"改札口", rd:"かいさつぐち (카이사츠구치)", mn:"개찰구"}, {jp:"快速", rd:"かいそく (카이소쿠)", mn:"쾌속 열차"}, {jp:"カード", rd:"카-도", mn:"카드"}] },
+  { row: "か행", hira: "き", kata: "キ", ko: "키", ro: "ki", hOrigin: "幾 (몇 기)", kOrigin: "幾 (몇 기)", desc: "き는 '幾'를 둥글게 단순화했고, キ는 윗부분 가로획 2개와 세로획만 남겼습니다.", confusing: "", words: [{jp:"切符", rd:"きっぷ (킵푸)", mn:"표 / 승차권"}, {jp:"禁煙", rd:"きんえん (킨엔)", mn:"금연"}, {jp:"ケーキ", rd:"케-키", mn:"케이크"}] },
+  { row: "か행", hira: "く", kata: "ク", ko: "쿠", ro: "ku", hOrigin: "久 (오랠 구)", kOrigin: "久 (오랠 구)", desc: "く는 전체 획을 꺾인 선 하나로 줄였고, ク는 윗부분의 'ク' 모양만 취했습니다.", confusing: "タ(타)·ケ(케)와 구별: 2획으로 가장 단순하면 ク(쿠), 안쪽에 점이 있으면 タ(타), 가로획이 뚫고 지나가면 ケ(케)입니다.", words: [{jp:"空港", rd:"くうこう (쿠-코-)", mn:"공항"}, {jp:"車", rd:"くるま (쿠루마)", mn:"자동차"}, {jp:"タクシー", rd:"타쿠시-", mn:"택시"}] },
+  { row: "か행", hira: "け", kata: "ケ", ko: "케", ro: "ke", hOrigin: "計 (셈 계)", kOrigin: "介 (끼일 개)", desc: "け는 '言'을 세로획으로 줄여 '十'과 이었고, ケ는 '介'의 상단과 왼쪽 삐침을 취했습니다.", confusing: "ク(쿠)와 구별: 가로획이 왼쪽 삐침을 뚫고 지나가며 3획이 만나면 ケ(케)입니다.", words: [{jp:"今朝", rd:"けさ (케사)", mn:"오늘 아침"}, {jp:"見学", rd:"けんがく (켄가쿠)", mn:"견학"}, {jp:"チケット", rd:"치켓토", mn:"티켓"}] },
+  { row: "か행", hira: "こ", kata: "コ", ko: "코", ro: "ko", hOrigin: "己 (몸 기)", kOrigin: "己 (몸 기)", desc: "こ는 위아래 가로획만 남겼고, コ는 위쪽 'コ' 모양의 꺾임만 취했습니다.", confusing: "", words: [{jp:"ここ", rd:"코코", mn:"여기"}, {jp:"小銭", rd:"こぜに (코제니)", mn:"잔돈"}, {jp:"コーヒー", rd:"코-히-", mn:"커피"}] },
+
+  // さ행
+  { row: "さ행", hira: "さ", kata: "サ", ko: "사", ro: "sa", hOrigin: "左 (왼 좌)", kOrigin: "散 (흩을 산)", desc: "さ는 '左'를 흘려 썼고, サ는 '散'의 좌측 상단 초두머리(艹)와 세로획을 떼어냈습니다.", confusing: "", words: [{jp:"魚", rd:"さかな (사카나)", mn:"생선"}, {jp:"最高", rd:"さいこう (사이코-)", mn:"최고"}, {jp:"サラダ", rd:"사라다", mn:"샐러드"}] },
+  { row: "さ행", hira: "し", kata: "シ", ko: "시", ro: "shi", hOrigin: "之 (갈 지)", kOrigin: "之 (갈 지)", desc: "し는 '之'를 한 획으로 뻗어 올렸고, シ는 점 2개를 위→아래로 찍고 긴 획을 아래→위로 올려 긋습니다.", confusing: "つ(츠)/ツ(츠)와 구별: 세로 낚싯바늘 모양은 し(시), 점 두 개를 위→아래로 찍고 아래→위로 올려 그으면 シ(시)입니다.", words: [{jp:"塩", rd:"しお (시오)", mn:"소금"}, {jp:"寿司", rd:"すし (스시)", mn:"초밥"}, {jp:"タクシー", rd:"타쿠시-", mn:"택시"}] },
+  { row: "さ행", hira: "す", kata: "ス", ko: "스", ro: "su", hOrigin: "寸 (마디 촌)", kOrigin: "須 (모름지기 수)", desc: "す는 '寸'을 둥글게 말아 내렸고, ス는 '須'의 우측 '頁' 아랫부분을 떼어냈습니다.", confusing: "", words: [{jp:"すみません", rd:"스미마센", mn:"실례합니다 / 죄송합니다"}, {jp:"好き", rd:"すき (스키)", mn:"좋아함"}, {jp:"スープ", rd:"스-프", mn:"수프"}] },
+  { row: "さ행", hira: "せ", kata: "セ", ko: "세", ro: "se", hOrigin: "世 (인간 세)", kOrigin: "世 (인간 세)", desc: "두 문자 모두 '世'의 가로획과 세로획을 생략해 핵심 뼈대만 남겼습니다.", confusing: "", words: [{jp:"世界", rd:"せかい (세카이)", mn:"세계"}, {jp:"満席", rd:"まんせき (만세키)", mn:"만석"}, {jp:"セット", rd:"셋토", mn:"세트 메뉴"}] },
+  { row: "さ행", hira: "そ", kata: "ソ", ko: "소", ro: "so", hOrigin: "曾 (일찍 증)", kOrigin: "曾 (일찍 증)", desc: "そ는 윗점과 아래 획을 지그재그로 이었고, ソ는 맨 위의 두 점(丷)을 위→아래로 내리긋습니다.", confusing: "ン(응)과 구별: 긴 획을 위→아래로 내리긋고 윗선이 수평에 가까우면 ソ(소), 아래→위로 올려 그으면 ン(응)입니다.", words: [{jp:"そこ", rd:"소코", mn:"거기"}, {jp:"そば", rd:"소바", mn:"메밀국수"}, {jp:"ソフトクリーム", rd:"소후토쿠리-무", mn:"소프트아이스크림"}] },
+
+  // た행
+  { row: "た행", hira: "た", kata: "タ", ko: "타", ro: "ta", hOrigin: "太 (클 태)", kOrigin: "多 (많을 다)", desc: "た는 '太'의 '大'와 점을 이었고, タ는 '多'의 위쪽 '夕' 하나만 떼어냈습니다.", confusing: "ク(쿠)와 구별: 'ク'의 안쪽에 짧은 점(丶)이 하나 추가된 3획이 タ(타)입니다.", words: [{jp:"食べる", rd:"たべる (타베루)", mn:"먹다"}, {jp:"高い", rd:"たかい (타카이)", mn:"비싸다 / 높다"}, {jp:"タオル", rd:"타오루", mn:"수건"}] },
+  { row: "た행", hira: "ち", kata: "チ", ko: "치", ro: "chi", hOrigin: "知 (알 지)", kOrigin: "千 (일천 천)", desc: "ち는 '知'의 '矢'와 '口'를 흘렸고, チ는 숫자 1,000의 고유어 훈독 '치(千)'를 그대로 가져왔습니다.", confusing: "", words: [{jp:"地下鉄", rd:"ちかてつ (치카테츠)", mn:"지하철"}, {jp:"地下街", rd:"ちかがい (치카가이)", mn:"지하상가"}, {jp:"チーズ", rd:"치-즈", mn:"치즈"}] },
+  { row: "た행", hira: "つ", kata: "ツ", ko: "츠", ro: "tsu", hOrigin: "川 (내 천)", kOrigin: "川 (내 천)", desc: "つ는 세 물줄기를 가로 곡선 하나로 합쳤고, ツ는 세 물줄기를 좌→우로 찍고 위→아래로 내리긋습니다.", confusing: "し(시)/シ(시)와 구별: 가로 활 모양은 つ(츠), 점 두 개를 좌→우로 찍고 위→아래로 내리긋는 것은 ツ(츠)입니다.", words: [{jp:"次", rd:"つぎ (츠기)", mn:"다음"}, {jp:"一つ", rd:"ひとつ (히토츠)", mn:"한 개"}, {jp:"ツアー", rd:"츠아-", mn:"투어 / 여행"}] },
+  { row: "た행", hira: "て", kata: "テ", ko: "테", ro: "te", hOrigin: "天 (하늘 천)", kOrigin: "天 (하늘 천)", desc: "て는 위 가로획과 삐침을 한 획으로 이었고, テ는 위 두 가로획과 삐침만 남겼습니다.", confusing: "", words: [{jp:"定食", rd:"ていしょく (테이쇼쿠)", mn:"정식"}, {jp:"定休日", rd:"ていきゅうび (테이큐-비)", mn:"정기 휴무일"}, {jp:"テーブル", rd:"테-부루", mn:"테이블"}] },
+  { row: "た행", hira: "と", kata: "ト", ko: "토", ro: "to", hOrigin: "止 (그칠 지)", kOrigin: "止 (그칠 지)", desc: "とは 세로획과 우측 획을 둥글게 감쌌고, ト는 중심 세로획과 우측 짧은 획만 남겼습니다.", confusing: "", words: [{jp:"東京", rd:"とうきょう (토-쿄-)", mn:"도쿄"}, {jp:"止まる", rd:"とまる (토마루)", mn:"멈추다"}, {jp:"トマト", rd:"토마토", mn:"토마토"}] },
+
+  // な행
+  { row: "な행", hira: "な", kata: "ナ", ko: "나", ro: "na", hOrigin: "奈 (어찌 나)", kOrigin: "奈 (어찌 나)", desc: "な는 '奈' 전체를 흘리고 매듭을 지었고, ナ는 맨 위 '大'의 가로획과 삐침만 취했습니다.", confusing: "", words: [{jp:"生ビール", rd:"なまビール (나마비-루)", mn:"생맥주"}, {jp:"中", rd:"なか (나카)", mn:"안 / 속"}, {jp:"ナイフ", rd:"나이후", mn:"나이프"}] },
+  { row: "な행", hira: "に", kata: "ニ", ko: "니", ro: "ni", hOrigin: "仁 (어질 인)", kOrigin: "仁 (어질 인)", desc: "に는 좌측 사람인변과 '二'를 흘렸고, ニ는 우측의 '二'만 그대로 가져왔습니다.", confusing: "", words: [{jp:"肉", rd:"にく (니쿠)", mn:"고기"}, {jp:"日本", rd:"にほん (니혼)", mn:"일본"}, {jp:"メニュー", rd:"메뉴-", mn:"메뉴"}] },
+  { row: "な행", hira: "ぬ", kata: "ヌ", ko: "누", ro: "nu", hOrigin: "奴 (종 노)", kOrigin: "奴 (종 노)", desc: "ぬ는 '女'와 '又'를 말아 꼬리 매듭을 만들었고, ヌ는 우측의 '又'만 떼어냈습니다.", confusing: "め(메)와 구별: 오른쪽 끝에 동그란 매듭(꼬리)이 있으면 ぬ(누), 매듭 없이 열려 끝나면 め(메)입니다.", words: [{jp:"犬", rd:"いぬ (이누)", mn:"개 / 강아지"}, {jp:"布", rd:"ぬの (누노)", mn:"천 / 옷감"}, {jp:"カヌー", rd:"카누-", mn:"카누"}] },
+  { row: "な행", hira: "ね", kata: "ネ", ko: "네", ro: "ne", hOrigin: "祢 (사당 네)", kOrigin: "祢 (사당 네)", desc: "ね는 보일 시(示) 변과 '尔'를 흘려 매듭을 지었고, ネ는 좌측 '示(礻)'만 취했습니다.", confusing: "わ(와)·れ(레)와 구별: 오른쪽 끝이 바깥으로 나갔다가 동그란 매듭을 지으면 ね(네)입니다.", words: [{jp:"猫", rd:"ねこ (네코)", mn:"고양이"}, {jp:"値段", rd:"ねだん (네단)", mn:"가격"}, {jp:"ネット", rd:"넷토", mn:"인터넷"}] },
+  { row: "な행", hira: "の", kata: "ノ", ko: "노", ro: "no", hOrigin: "乃 (이에 내)", kOrigin: "乃 (이에 내)", desc: "の는 '乃' 전체를 둥글게 한 바퀴 돌렸고, ノ는 첫 획인 왼쪽 삐침(ノ)만 떼어냈습니다.", confusing: "", words: [{jp:"飲み物", rd:"のみもの (노미모노)", mn:"마실 것 / 음료"}, {jp:"乗換", rd:"のりかえ (노리카에)", mn:"환승"}, {jp:"ノート", rd:"노-토", mn:"노트"}] },
+
+  // は행
+  { row: "は행", hira: "は", kata: "ハ", ko: "하", ro: "ha", hOrigin: "波 (물결 파)", kOrigin: "八 (여덟 팔)", desc: "は는 '波'의 삼수변을 세로획으로 줄여 흘렸고, ハ는 '八'을 그대로 가져왔습니다.", confusing: "ほ(호)와 구별: 오른쪽 가로획이 1개면 は(하), 가로획이 위아래로 2개 겹치면 ほ(호)입니다.", words: [{jp:"入る", rd:"はいる (하이루)", mn:"들어가다"}, {jp:"箸", rd:"はし (하시)", mn:"젓가락"}, {jp:"ハンバーガー", rd:"한바-가-", mn:"햄버거"}] },
+  { row: "は행", hira: "ひ", kata: "ヒ", ko: "히", ro: "hi", hOrigin: "比 (견줄 비)", kOrigin: "比 (견줄 비)", desc: "ひ는 '比' 전체를 U자 곡선으로 흘렸고, ヒ는 오른쪽 '匕' 부분만 떼어냈습니다.", confusing: "", words: [{jp:"左", rd:"ひだり (히다리)", mn:"왼쪽"}, {jp:"非常口", rd:"ひじょうぐち (히죠-구치)", mn:"비상구"}, {jp:"コーヒー", rd:"코-히-", mn:"커피"}] },
+  { row: "は행", hira: "ふ", kata: "フ", ko: "후", ro: "fu", hOrigin: "不 (아닐 불)", kOrigin: "不 (아닐 불)", desc: "ふ는 '不'의 점과 삐침을 둥글게 이었고, フ는 첫 획의 꺾임(フ)만 취했습니다.", confusing: "ワ(와)·ウ(우)와 구별: 꺾임 1획만으로 이루어진 단순한 형태가 フ(후)입니다.", words: [{jp:"船", rd:"ふね (후네)", mn:"배 / 선박"}, {jp:"五分", rd:"ごふん (고훈)", mn:"5분"}, {jp:"フォーク", rd:"포-쿠", mn:"포크"}] },
+  { row: "は행", hira: "へ", kata: "ヘ", ko: "헤", ro: "he", hOrigin: "部 (거느릴 부)", kOrigin: "部 (거느릴 부)", desc: "두 문자 모두 '部' 우측 우부방(阝)의 윗부분 꺾임에서 유래해 히라가나와 가타카나 모양이 같습니다.", confusing: "", words: [{jp:"部屋", rd:"へや (헤야)", mn:"방"}, {jp:"平和", rd:"へいわ (헤이와)", mn:"평화"}, {jp:"ヘルメット", rd:"헤루멧토", mn:"헬멧"}] },
+  { row: "は행", hira: "ほ", kata: "ホ", ko: "호", ro: "ho", hOrigin: "保 (보전할 보)", kOrigin: "保 (보전할 보)", desc: "ほ는 사람인변과 '呆'를 흘렸고, ホ는 우측 하단의 '木'만 떼어냈습니다.", confusing: "は(하)와 구별: 오른쪽 가로획이 위아래로 2개 겹쳐지면 ほ(호)입니다.", words: [{jp:"北海道", rd:"ほっかいどう (홋카이도-)", mn:"홋카이도"}, {jp:"歩道", rd:"ほどう (호도-)", mn:"보도 / 인도"}, {jp:"ホテル", rd:"호테루", mn:"호텔"}] },
+
+  // ま행
+  { row: "ま행", hira: "ま", kata: "マ", ko: "마", ro: "ma", hOrigin: "末 (끝 말)", kOrigin: "末 (끝 말)", desc: "ま는 두 가로획과 세로획을 감았고, マ는 위 가로획과 꺾임만 남겼습니다.", confusing: "", words: [{jp:"前", rd:"まえ (마에)", mn:"앞"}, {jp:"毎日", rd:"まいにち (마이니치)", mn:"매일"}, {jp:"マップ", rd:"맛푸", mn:"지도"}] },
+  { row: "ま행", hira: "み", kata: "ミ", ko: "미", ro: "mi", hOrigin: "美 (아름다울 미)", kOrigin: "三 (석 삼)", desc: "み는 '美' 전체를 흘려 아래 고리와 삐침을 만들었고, ミ는 숫자 3의 고유어 훈독 '미(三)'를 취했습니다.", confusing: "", words: [{jp:"水", rd:"みず (미즈)", mn:"물"}, {jp:"右", rd:"みぎ (미기)", mn:"오른쪽"}, {jp:"ミルク", rd:"미루쿠", mn:"우유"}] },
+  { row: "ま행", hira: "む", kata: "ム", ko: "무", ro: "mu", hOrigin: "武 (무사 무)", kOrigin: "牟 (소 울 모)", desc: "む는 '武'를 흘려 썼고, ム는 '牟'의 윗부분(ム)만 떼어냈습니다.", confusing: "", words: [{jp:"無料", rd:"むりょう (무료-)", mn:"무료"}, {jp:"難しい", rd:"むずかしい (무즈카시이)", mn:"어렵다"}, {jp:"ゲーム", rd:"게-무", mn:"게임"}] },
+  { row: "ま행", hira: "め", kata: "メ", ko: "메", ro: "me", hOrigin: "女 (계집 녀)", kOrigin: "女 (계집 녀)", desc: "め는 여자를 뜻하는 고대 일본어 훈독 '메(女)'를 둥글게 흘렸고, メ는 '女'의 아랫부분 교차 획만 취했습니다.", confusing: "ぬ(누)와 구별: 끝에 동그란 매듭이 없이 둥글게 열려 끝나면 め(메)입니다.", words: [{jp:"メニュー", rd:"메뉴-", mn:"메뉴"}, {jp:"目", rd:"め (메)", mn:"눈"}, {jp:"ラーメン", rd:"라-멘", mn:"라멘"}] },
+  { row: "ま행", hira: "も", kata: "モ", ko: "모", ro: "mo", hOrigin: "毛 (털 모)", kOrigin: "毛 (털 모)", desc: "두 문자 모두 '毛'의 세로획을 꺾고 가로획 두 개를 관통시킨 형태에서 유래했습니다.", confusing: "", words: [{jp:"もう一つ", rd:"모- 히토츠", mn:"하나 더"}, {jp:"もしもし", rd:"모시모시", mn:"여보세요"}, {jp:"モノレール", rd:"모노레-루", mn:"모노레일"}] },
+
+  // や행
+  { row: "や행", hira: "や", kata: "ヤ", ko: "야", ro: "ya", hOrigin: "也 (어조사 야)", kOrigin: "也 (어조사 야)", desc: "두 문자 모두 '也'의 획을 생략해 둥근 형태(や)와 각진 형태(ヤ)로 발전했습니다.", confusing: "", words: [{jp:"焼肉", rd:"やきにく (야키니쿠)", mn:"불고기 / 야키니쿠"}, {jp:"安い", rd:"やすい (야스이)", mn:"싸다"}, {jp:"イヤリング", rd:"이야링구", mn:"귀걸이"}] },
+  { row: "や행", hira: "ゆ", kata: "ユ", ko: "유", ro: "yu", hOrigin: "由 (말미암을 유)", kOrigin: "由 (말미암을 유)", desc: "ゆ는 둥글게 감싸고 세로획을 그었고, ユ는 테두리의 오른쪽과 아랫부분만 취했습니다.", confusing: "", words: [{jp:"有料", rd:"ゆうりょう (유-료-)", mn:"유료"}, {jp:"雪", rd:"ゆき (유키)", mn:"눈"}, {jp:"ジュース", rd:"쥬-스", mn:"주스"}] },
+  { row: "や행", hira: "よ", kata: "ヨ", ko: "요", ro: "yo", hOrigin: "与 (줄 여)", kOrigin: "与 (줄 여)", desc: "よ는 위 가로획과 아래 꺾임을 둥글게 이었고, ヨ는 오른쪽의 꺾인 부분만 취했습니다.", confusing: "", words: [{jp:"予約", rd:"よやく (요야쿠)", mn:"예약"}, {jp:"四つ", rd:"よっつ (욧츠)", mn:"네 개"}, {jp:"ヨーグルト", rd:"요-구루토", mn:"요구르트"}] },
+
+  // ら행
+  { row: "ら행", hira: "ら", kata: "ラ", ko: "라", ro: "ra", hOrigin: "良 (좋을 량)", kOrigin: "良 (좋을 량)", desc: "ら는 윗점과 아래 획을 곡선으로 이었고, ラ는 맨 윗부분의 가로획과 꺾임만 남겼습니다.", confusing: "", words: [{jp:"来週", rd:"らいしゅう (라이슈-)", mn:"다음 주"}, {jp:"ラーメン", rd:"라-멘", mn:"라멘"}, {jp:"ランチ", rd:"란치", mn:"점심 식사 / 런치"}] },
+  { row: "ら행", hira: "り", kata: "リ", ko: "리", ro: "ri", hOrigin: "利 (이로울 리)", kOrigin: "利 (이로울 리)", desc: "우측의 선칼도방(刂) 두 획이 남아 부드럽게(り) 또는 직선으로(リ) 변형되었습니다.", confusing: "", words: [{jp:"料理", rd:"りょうり (료-리)", mn:"요리"}, {jp:"緑茶", rd:"りょくちゃ (료쿠챠)", mn:"녹차"}, {jp:"領収書", rd:"りょうしゅうしょ (료-슈-쇼)", mn:"영수증"}] },
+  { row: "ら행", hira: "る", kata: "ル", ko: "루", ro: "ru", hOrigin: "留 (머무를 류)", kOrigin: "留 (머무를 류)", desc: "る는 전체 획을 이어 아래를 둥글게 말았고, ル는 맨 아래 두 획(ル)만 떼어냈습니다.", confusing: "ろ(로)와 구별: 아랫부분이 둥글게 한 바퀴 말려 매듭을 이루면 る(루), 열려 끝나면 ろ(로)입니다.", words: [{jp:"ある", rd:"아루", mn:"있다"}, {jp:"見る", rd:"みる (미루)", mn:"보다"}, {jp:"ビール", rd:"비-루", mn:"맥주"}] },
+  { row: "ら행", hira: "れ", kata: "レ", ko: "레", ro: "re", hOrigin: "礼 (예절 례)", kOrigin: "礼 (예절 례)", desc: "れ는 보일 시(示) 변을 세로획으로 줄여 연결했고, レ는 우측의 '乚'만 떼어냈습니다.", confusing: "わ(와)·ね(네)와 구별: 오른쪽 끝이 바깥쪽(오른쪽 위)으로 뻗어 나가면 れ(레)입니다.", words: [{jp:"列車", rd:"れっしゃ (렛샤)", mn:"열차"}, {jp:"レジ", rd:"레지", mn:"계산대"}, {jp:"レモン", rd:"레몬", mn:"레몬"}] },
+  { row: "ら행", hira: "ろ", kata: "ロ", ko: "로", ro: "ro", hOrigin: "呂 (법칙 려)", kOrigin: "呂 (법칙 려)", desc: "ろ는 두 개의 '口'를 지그재그 한 획으로 이었고, ロ는 '口' 하나만 떼어냈습니다.", confusing: "る(루)와 구별: 아래 끝에 동그란 매듭이 없이 열려 있으면 ろ(로)입니다.", words: [{jp:"六", rd:"ろく (로쿠)", mn:"숫자 6"}, {jp:"後ろ", rd:"うしろ (우시로)", mn:"뒤"}, {jp:"ロッカー", rd:"록카-", mn:"사물함 / 락커"}] },
+
+  // わ행 & ん
+  { row: "わ행", hira: "わ", kata: "ワ", ko: "와", ro: "wa", hOrigin: "和 (화할 화)", kOrigin: "和 (화할 화)", desc: "わ는 벼 화(禾) 변을 세로획으로 줄여 '口'를 감쌌고, ワ는 '口'의 아랫획을 생략했습니다.", confusing: "れ(레)·ね(네)와 구별: 오른쪽 끝이 안쪽으로 둥글게 말려 닫히면 わ(와)입니다.", words: [{jp:"分かる", rd:"わかる (와카루)", mn:"알다"}, {jp:"私", rd:"わたし (와타시)", mn:"저 / 나"}, {jp:"ワイン", rd:"와인", mn:"와인"}] },
+  { row: "わ행", hira: "を", kata: "ヲ", ko: "오", ro: "o(wo)", hOrigin: "遠 (멀 원)", kOrigin: "乎 (어조사 호)", desc: "を는 '遠'의 초서체에서 유래했고, ヲ는 '乎'의 윗부분 가로획과 삐침을 취했습니다. 현대 일본어에서는 목적격 조사로만 쓰이며 'お(오)'로 발음합니다.", confusing: "", words: [{jp:"水を飲む", rd:"みずをのむ (미즈오 노무)", mn:"물을 마시다"}, {jp:"切符を買う", rd:"きっぷをかう (킵푸오 카우)", mn:"표를 사다"}, {jp:"本を読む", rd:"ほんをよむ (혼오 요무)", mn:"책을 읽다"}] },
+  { row: "발음", hira: "ん", kata: "ン", ko: "응", ro: "n", hOrigin: "无 (없을 무)", kOrigin: "尓 (너 이)", desc: "ん은 '无'의 초서체에서 유래했고, ン은 '尓'의 초서 변형에서 왼쪽 점과 아래→위로 치켜올리는 삐침을 취했습니다.", confusing: "ソ(소)와 구별: 긴 획을 아래→위로 올려 긋고 왼쪽 선이 수직에 가까우면 ン(응)입니다.", words: [{jp:"駅員", rd:"えきいん (에키인)", mn:"역무원"}, {jp:"運賃", rd:"うんちん (운친)", mn:"운임 / 요금"}, {jp:"パン", rd:"판", mn:"빵"}] }
+];
+
+const ROWS = ["전체", "あ행", "か행", "さ행", "た행", "な행", "は행", "ま행", "や행", "ら행", "わ행", "발음"];
+let activeRow = "전체";
+let highlightConfusing = false;
+let currentDetailItem = null;
+
+// Init Row Chips
+const chipsContainer = document.getElementById("row-chips");
+ROWS.forEach(r => {
+  const btn = document.createElement("button");
+  btn.className = "chip" + (r === "전체" ? " active" : "");
+  btn.textContent = r;
+  btn.onclick = () => {
+    activeRow = r;
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    renderGrid();
+  };
+  chipsContainer.appendChild(btn);
+});
+
+function toggleConfusing() {
+  highlightConfusing = !highlightConfusing;
+  document.getElementById("confusing-toggle").classList.toggle("active", highlightConfusing);
+  renderGrid();
+}
+
+function clearSearch() {
+  document.getElementById("search-input").value = "";
+  activeRow = "전체";
+  document.querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("active", i === 0));
+  renderGrid();
+}
+
+function renderGrid() {
+  const q = document.getElementById("search-input").value.trim().toLowerCase();
+  const grid = document.getElementById("kana-grid");
+  grid.innerHTML = "";
+
+  const filtered = KANA_DATA.filter(item => {
+    if (activeRow !== "전체" && item.row !== activeRow) return false;
+    if (!q) return true;
+    return (
+      item.hira.includes(q) ||
+      item.kata.includes(q) ||
+      item.ko.includes(q) ||
+      item.ro.toLowerCase().includes(q) ||
+      item.hOrigin.toLowerCase().includes(q) ||
+      item.kOrigin.toLowerCase().includes(q)
+    );
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--muted);">검색 결과가 없습니다.</div>`;
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement("div");
+    const isConf = Boolean(item.confusing);
+    card.className = "kana-card" + (highlightConfusing && isConf ? " confusing-highlight" : "");
+    card.onclick = () => openDetail(item);
+
+    const hChar = item.hOrigin.split(" ")[0];
+    const kChar = item.kOrigin.split(" ")[0];
+    const originShort = hChar === kChar ? hChar : `${hChar}/${kChar}`;
+
+    card.innerHTML = `
+      ${isConf ? '<span class="badge-warn">주의</span>' : ''}
+      <div class="kana-pair">${item.hira} <span>${item.kata}</span></div>
+      <div class="kana-ko">${item.ko} (${item.ro})</div>
+      <div class="kana-origin-mini">유래: ${originShort}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openDetail(item) {
+  currentDetailItem = item;
+  document.getElementById("d-hira").textContent = item.hira;
+  document.getElementById("d-kata").textContent = item.kata;
+  document.getElementById("d-pron").textContent = `${item.ko} (${item.ro})`;
+  document.getElementById("d-origin-title").textContent = `유래 한자: 히라가나 ${item.hOrigin} / 가타카나 ${item.kOrigin}`;
+  document.getElementById("d-origin-desc").textContent = item.desc;
+
+  const tipBox = document.getElementById("d-confusing-tip");
+  if (item.confusing) {
+    tipBox.style.display = "block";
+    tipBox.textContent = "⚠️ 헷갈리는 문자 구별법: " + item.confusing;
+  } else {
+    tipBox.style.display = "none";
+  }
+
+  const wordsDiv = document.getElementById("d-words");
+  wordsDiv.innerHTML = item.words.map(w => `
+    <div class="word-item" onclick="speakText('${w.jp}')" style="cursor:pointer;">
+      <div>
+        <div class="word-jp">${w.jp} 🔊</div>
+        <div class="word-reading">${w.rd}</div>
+      </div>
+      <div class="word-meaning">${w.mn}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("detail-overlay").classList.add("open");
+}
+
+function hideDetail() {
+  document.getElementById("detail-overlay").classList.remove("open");
+}
+
+function closeDetail(e) {
+  if (e.target.id === "detail-overlay") hideDetail();
+}
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "ja-JP";
+  utter.rate = 0.9;
+  window.speechSynthesis.speak(utter);
+}
+
+function speakCurrent() {
+  if (currentDetailItem) speakText(currentDetailItem.hira);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach((b, i) => {
+    b.classList.toggle("active", (tab === "dict" && i === 0) || (tab === "quiz" && i === 1));
+  });
+  document.getElementById("dict-section").classList.toggle("active", tab === "dict");
+  document.getElementById("quiz-section").classList.toggle("active", tab === "quiz");
+}
+
+// ================= QUIZ LOGIC =================
+let selectedMode = "char2sound";
+let selectedScript = "both";
+let quizQuestions = [];
+let currentQIndex = 0;
+let score = 0;
+let wrongItems = [];
+let answered = false;
+
+function selectMode(el) {
+  document.querySelectorAll(".mode-card").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  selectedMode = el.dataset.mode;
+}
+
+function selectScript(el) {
+  document.querySelectorAll(".script-btn").forEach(b => b.classList.remove("active"));
+  el.classList.add("active");
+  selectedScript = el.dataset.script;
+}
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startQuiz(retryWrongOnly) {
+  let pool = retryWrongOnly && wrongItems.length > 0
+    ? [...wrongItems]
+    : (selectedMode === "confusing" ? KANA_DATA.filter(x => x.confusing) : [...KANA_DATA]);
+
+  pool = shuffle(pool).slice(0, 10);
+  wrongItems = [];
+  currentQIndex = 0;
+  score = 0;
+
+  quizQuestions = pool.map(item => {
+    const useHira = selectedScript === "hira" ? true : (selectedScript === "kata" ? false : Math.random() < 0.5);
+    const qType = selectedMode === "mixed"
+      ? (Math.random() < 0.5 ? "char2sound" : "sound2char")
+      : (selectedMode === "confusing" ? "char2sound" : selectedMode);
+
+    const charDisplay = useHira ? item.hira : item.kata;
+    const scriptLabel = useHira ? "히라가나" : "가타카나";
+    const soundDisplay = `${item.ko} (${item.ro})`;
+
+    // Pick 3 distractors
+    const distractors = shuffle(KANA_DATA.filter(x => x.ko !== item.ko)).slice(0, 3);
+    let options = [];
+    let correctVal = "";
+
+    if (qType === "char2sound") {
+      correctVal = soundDisplay;
+      options = shuffle([
+        { label: soundDisplay, value: soundDisplay },
+        ...distractors.map(d => ({ label: `${d.ko} (${d.ro})`, value: `${d.ko} (${d.ro})` }))
+      ]);
+    } else {
+      correctVal = charDisplay;
+      options = shuffle([
+        { label: charDisplay, value: charDisplay },
+        ...distractors.map(d => {
+          const dc = useHira ? d.hira : d.kata;
+          return { label: dc, value: dc };
+        })
+      ]);
+    }
+
+    return {
+      item,
+      useHira,
+      scriptLabel,
+      qType,
+      prompt: qType === "char2sound" ? charDisplay : soundDisplay,
+      correctVal,
+      options
+    };
+  });
+
+  document.getElementById("quiz-setup").style.display = "none";
+  document.getElementById("quiz-result").style.display = "none";
+  document.getElementById("quiz-board").style.display = "block";
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = quizQuestions[currentQIndex];
+  document.getElementById("q-counter").textContent = `문제 ${currentQIndex + 1} / ${quizQuestions.length}`;
+  document.getElementById("q-score").textContent = `정답: ${score}개`;
+  document.getElementById("q-tag").textContent = q.qType === "char2sound"
+    ? `${q.scriptLabel} 발음 찾기`
+    : `${q.scriptLabel} 문자 찾기`;
+
+  const qTextEl = document.getElementById("q-text");
+  qTextEl.textContent = q.prompt;
+  qTextEl.className = "quiz-question" + (q.qType === "sound2char" ? " text-mode" : "");
+
+  const optGrid = document.getElementById("options-grid");
+  optGrid.innerHTML = "";
+  q.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.textContent = opt.label;
+    btn.onclick = () => checkAnswer(btn, opt.value);
+    optGrid.appendChild(btn);
+  });
+
+  document.getElementById("feedback-box").classList.remove("show");
+  if (q.qType === "char2sound") speakText(q.prompt);
+}
+
+function checkAnswer(btn, chosenVal) {
+  if (answered) return;
+  answered = true;
+  const q = quizQuestions[currentQIndex];
+  const isCorrect = chosenVal === q.correctVal;
+
+  document.querySelectorAll(".opt-btn").forEach(b => {
+    if (b.textContent === q.correctVal) b.classList.add("correct");
+    else if (b === btn && !isCorrect) b.classList.add("wrong");
+  });
+
+  if (isCorrect) {
+    score++;
+    document.getElementById("q-score").textContent = `정답: ${score}개`;
+    document.getElementById("feedback-title").textContent = "⭕ 정답입니다!";
+    document.getElementById("feedback-title").style.color = "var(--green)";
+  } else {
+    wrongItems.push(q.item);
+    document.getElementById("feedback-title").textContent = `❌ 오답입니다. 정답은 [ ${q.correctVal} ] 입니다.`;
+    document.getElementById("feedback-title").style.color = "var(--red)";
+  }
+
+  const sampleWord = q.item.words[0];
+  document.getElementById("feedback-detail").innerHTML = `
+    • <strong>문자 쌍:</strong> ${q.item.hira} / ${q.item.kata} (${q.item.ko})<br>
+    • <strong>유래 한자:</strong> ${q.useHira ? q.item.hOrigin : q.item.kOrigin}<br>
+    • <strong>대표 단어:</strong> ${sampleWord.jp} [${sampleWord.rd}] - ${sampleWord.mn}
+  `;
+  document.getElementById("feedback-box").classList.add("show");
+  speakText(q.item.hira);
+}
+
+function nextQuestion() {
+  currentQIndex++;
+  if (currentQIndex < quizQuestions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("quiz-board").style.display = "none";
+  document.getElementById("quiz-result").style.display = "block";
+  const total = quizQuestions.length;
+  document.getElementById("result-score").textContent = `${score} / ${total}점`;
+  document.getElementById("result-msg").textContent = score === total
+    ? "완벽합니다! 모든 문자의 발음과 형태를 정확히 익히셨습니다."
+    : `틀린 문제 ${wrongItems.length}개를 복습하면 기억에 오래 남습니다.`;
+
+  const retryBtn = document.getElementById("retry-wrong-btn");
+  retryBtn.style.display = wrongItems.length > 0 ? "block" : "none";
+}
+
+function resetQuizUI() {
+  document.getElementById("quiz-result").style.display = "none";
+  document.getElementById("quiz-setup").style.display = "block";
+}
+
+// Initial render
+renderGrid();
+</script>
+</body>
+</html>
